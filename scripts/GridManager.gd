@@ -1,13 +1,13 @@
 extends Node3D
 
-# Drag your 3 building .tscn scenes into this array in the Inspector!
+# drag the 3 building .tscn scenes into this array in the Inspector
 @export var building_scenes: Array[PackedScene] = []
 @export var grid_size: int = 8
 @export var tile_size: float = 2.0
 
 @onready var placed_buildings: Node3D = $"../PlacedBuildings"
 
-# Dictionary keyed by Vector2i(x, z) -> stores building type index (0, 1, or 2)
+# dictionary keyed by Vector2i(x, z) -> stores building type index (0, 1, or 2)
 var grid: Dictionary = {}
 
 var selected_building_index: int = 0
@@ -75,7 +75,7 @@ func _update_hover_and_ghost() -> void:
 		ghost_preview.global_position = _grid_to_world(cell)
 		ghost_preview.rotation_degrees.y = rotation_steps * 90.0
 
-		# Tint green if empty, red if occupied
+		# tint green if empty, red if occupied
 		if grid.has(cell):
 			ghost_material.albedo_color = Color(0.95, 0.2, 0.2, 0.5)
 		else:
@@ -89,11 +89,11 @@ func _try_place_building() -> void:
 		return
 
 	var building := building_scenes[selected_building_index].instantiate() as Node3D
+	placed_buildings.add_child(building)
 	building.global_position = _grid_to_world(hovered_cell)
 	building.rotation_degrees.y = rotation_steps * 90.0
-	placed_buildings.add_child(building)
 
-	# Record tile as occupied with the building type index (ready for Week 2 scoring)
+	# record tile as occupied with the building type index (scoring to be implemented)
 	grid[hovered_cell] = selected_building_index
 	print("Placed building type %d at grid %s" % [selected_building_index, hovered_cell])
 
@@ -157,7 +157,7 @@ func _apply_ghost_material_recursive(node: Node) -> void:
 		_apply_ghost_material_recursive(child)
 
 
-# Draws crisp 8x8 grid lines slightly above the ground plane
+# draws 8x8 grid lines slightly above the ground plane
 func _create_grid_lines() -> void:
 	var mesh := ImmediateMesh.new()
 	var mat := StandardMaterial3D.new()
@@ -166,7 +166,7 @@ func _create_grid_lines() -> void:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 	var half_board := (grid_size * tile_size) / 2.0
-	var y := 0.02 # Prevents z-fighting with the ground plane
+	var y := 0.02 # prevents z-fighting with the ground plane
 
 	mesh.surface_begin(Mesh.PRIMITIVE_LINES, mat)
 	for i in range(grid_size + 1):
