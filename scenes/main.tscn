@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://blexu1avxlsmt"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sgp6g"]
+
+[sub_resource type="Sky" id="Sky_o5qli"]
+sky_material = SubResource("ProceduralSkyMaterial_sgp6g")
+
+[sub_resource type="Environment" id="Environment_0wfyh"]
+background_mode = 2
+sky = SubResource("Sky_o5qli")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sugp2"]
+albedo_color = Color(0.8235294, 0.65882355, 0.44705883, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_jyhfs"]
+material = SubResource("StandardMaterial3D_sugp2")
+size = Vector2(16, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tbgi4"]
+size = Vector3(16, 0.2, 16)
+
+[node name="Main" type="Node3D" unique_id=677679206]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1614080772]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 14, 14)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2083003368]
+transform = Transform3D(0.81915206, -0.43938506, 0.36868784, 0, 0.64278764, 0.76604444, -0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(1, 0.94509804, 0.8392157, 1)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=257459669]
+environment = SubResource("Environment_0wfyh")
+
+[node name="GroundPlane" type="StaticBody3D" parent="." unique_id=357656540]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="GroundPlane" unique_id=1317635229]
+mesh = SubResource("PlaneMesh_jyhfs")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundPlane" unique_id=2058054863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_tbgi4")
+
+[node name="GridManager" type="Node3D" parent="." unique_id=657130439]
+
+[node name="PlacedBuildings" type="Node3D" parent="." unique_id=1778823112]

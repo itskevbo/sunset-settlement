@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://fxnsclwft1p4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3aas5"]
+albedo_color = Color(0.9238335, 0.36987656, 0.2836977, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fkm4t"]
+material = SubResource("StandardMaterial3D_3aas5")
+size = Vector3(1.8, 1.6, 1.2)
+
+[node name="saloon" type="Node3D" unique_id=1264012156]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1302877244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("BoxMesh_fkm4t")
