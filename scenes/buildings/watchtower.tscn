@@ -1,14 +1,8 @@
 [gd_scene format=3 uid="uid://b0au1fy2x60cr"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nx74v"]
-albedo_color = Color(0.2901961, 0.4392157, 0.54509807, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dnanr"]
-material = SubResource("StandardMaterial3D_nx74v")
-size = Vector3(1, 2.6, 1.4)
+[ext_resource type="PackedScene" uid="uid://dg45btnpo1bsn" path="res://assets/models/watchtower.glb" id="1_dnanr"]
 
 [node name="watchtower" type="Node3D" unique_id=1236598965]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=146937631]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-mesh = SubResource("BoxMesh_dnanr")
+[node name="watchtower" parent="." unique_id=1469535397 instance=ExtResource("1_dnanr")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 1.1929524, 0)
