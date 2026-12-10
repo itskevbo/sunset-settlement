@@ -106,7 +106,7 @@ func _on_game_timer_timeout() -> void:
 	if is_game_over:
 		return
 	time_label.text = "Time: 0s"
-	_end_game(false, grid_manager.total_score)
+	_end_game(false, grid_manager.total_score, "SUNDOWN! BANDITS ARE HERE!", "Try to build faster next time!")
 
 ### out of resources
 func _on_out_of_resources() -> void:
@@ -130,7 +130,6 @@ func _end_game(did_win: bool, final_score: int, loss_title: String = "", loss_su
 			time_left,
 		]
 	else:
-		loss_title = "SUNDOWN! BANDITS ARE HERE!"
 		result_title_label.text = loss_title
 		result_title_label.modulate = Color(1.0, 0.35, 0.35)
 		result_details_label.text = "Prosperity: %d / %d\n%s" % [
