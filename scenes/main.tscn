@@ -51,3 +51,117 @@ script = ExtResource("1_o5qli")
 building_scenes = Array[PackedScene]([ExtResource("2_jyhfs"), ExtResource("3_tbgi4"), ExtResource("4_tefeu")])
 
 [node name="PlacedBuildings" type="Node3D" parent="." unique_id=1778823112]
+
+[node name="GameTimer" type="Timer" parent="." unique_id=442425594]
+wait_time = 60.0
+one_shot = true
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=164585570]
+
+[node name="HUD" type="Control" parent="UI" unique_id=1360220289]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="UI/HUD" unique_id=864432184]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="TimeLabel" type="Label" parent="UI/HUD/TopBar" unique_id=1728837839]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Time: 60s"
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD/TopBar" unique_id=873349555]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Score: 0 / 300"
+
+[node name="FeedbackLabel" type="Label" parent="UI/HUD/TopBar" unique_id=1581296232]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="BuildingBar" type="HBoxContainer" parent="UI/HUD" unique_id=378033377]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="CabinButton" type="Button" parent="UI/HUD/BuildingBar" unique_id=1107717022]
+layout_mode = 2
+focus_mode = 0
+text = "[1] Cabin (+10)"
+
+[node name="SaloonButton" type="Button" parent="UI/HUD/BuildingBar" unique_id=475217370]
+layout_mode = 2
+focus_mode = 0
+text = "[2] Saloon (+25)"
+
+[node name="WatchtowerButton" type="Button" parent="UI/HUD/BuildingBar" unique_id=5459946]
+layout_mode = 2
+focus_mode = 0
+text = "[3] Watchtower (+15)"
+
+[node name="EndScreen" type="Control" parent="UI" unique_id=1552617367]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DimBackground" type="ColorRect" parent="UI/EndScreen" unique_id=98912748]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0.003921569)
+
+[node name="CenterContainer" type="CenterContainer" parent="UI/EndScreen" unique_id=302013039]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="UI/EndScreen/CenterContainer" unique_id=1484425018]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/EndScreen/CenterContainer/PanelContainer" unique_id=681969512]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ResultTitleLabel" type="Label" parent="UI/EndScreen/CenterContainer/PanelContainer/VBoxContainer" unique_id=819833770]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "OUTPOST COMPLETE!"
+horizontal_alignment = 1
+
+[node name="ResultDetailsLabel" type="Label" parent="UI/EndScreen/CenterContainer/PanelContainer/VBoxContainer" unique_id=931370321]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Final Score = 300"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="UI/EndScreen/CenterContainer/PanelContainer/VBoxContainer" unique_id=2038831133]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Play Again?"

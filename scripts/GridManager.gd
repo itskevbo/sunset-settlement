@@ -2,6 +2,7 @@ extends Node3D
 
 # emitted whenever a building is placed
 signal score_changed(new_total: int, points_earned: int, bonus_earned: int)
+signal building_selected(index: int)
 
 const ORTHOGONAL_OFFSETS: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -23,10 +24,11 @@ const ORTHOGONAL_OFFSETS: Array[Vector2i] = [
 
 # dictionary keyed by Vector2i(x, z) -> stores building type index (0, 1, or 2)
 var grid: Dictionary = {}
-var total_score: int = 0
 
+var total_score: int = 0
 var selected_building_index: int = 0
-var rotation_steps: int = 0 # 0 = 0°, 1 = 90°, 2 = 180°, 3 = 270°
+var rotation_steps: int = 0 # 0 = 0, 1 = 90, 2 = 180, 3 = 270
+var is_placement_enabled: bool = true
 
 var ghost_preview: Node3D = null
 var ghost_material: StandardMaterial3D = null
@@ -42,10 +44,18 @@ func _ready() -> void:
 
 ### physics process for hover detection and ghost preview updates
 func _physics_process(_delta: float) -> void:
+	# only update if placement is enabled
+	if not is_placement_enabled:
+		return
 	_update_hover_and_ghost()
 
 ### input handling for building selection, rotation, and placement
 func _unhandled_input(event: InputEvent) -> void:
+	# only handle input if placement is enabled
+	if not is_placement_enabled:
+		return
+	
+	# inputs
 	if event.is_action_pressed("select_building_1"):
 		select_building(0)
 	elif event.is_action_pressed("select_building_2"):
@@ -59,13 +69,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("place_building"):
 		_try_place_building()
 
+### helper function to set placement to enabled
+func set_placement_enabled(enabled: bool) -> void:
+	is_placement_enabled = enabled
+	if not enabled and ghost_preview:
+		ghost_preview.visible = false
+
 ### helper function for selecting building type
 func select_building(index: int) -> void:
+	if not is_placement_enabled:
+		return
+		
 	if index < 0 or index >= building_scenes.size():
 		return
 	selected_building_index = index
 	# creates ghost preview
 	_spawn_ghost_preview()
+	building_selected.emit(index)
 
 ### updates the hovered cell and ghost preview based on mouse position
 func _update_hover_and_ghost() -> void:
