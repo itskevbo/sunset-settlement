@@ -130,7 +130,8 @@ func _end_game(did_win: bool, final_score: int, loss_title: String = "", loss_su
 			time_left,
 		]
 	else:
-		result_title_label.text = "SUNDOWN! BANDITS ARE HERE!"
+		loss_title = "SUNDOWN! BANDITS ARE HERE!"
+		result_title_label.text = loss_title
 		result_title_label.modulate = Color(1.0, 0.35, 0.35)
 		result_details_label.text = "Prosperity: %d / %d\n%s" % [
 			final_score,
