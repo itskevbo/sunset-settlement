@@ -3,6 +3,11 @@ extends Node3D
 # emitted whenever a building is placed
 signal score_changed(new_total: int, points_earned: int, bonus_earned: int)
 signal building_selected(index: int)
+signal resources_changed(wood: int, stone: int, metal: int)
+signal placement_blocked(reason: String)
+signal out_of_resources()
+
+const OBSTACLE_CELL: int = -1
 
 const ORTHOGONAL_OFFSETS: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -17,13 +22,37 @@ const ORTHOGONAL_OFFSETS: Array[Vector2i] = [
 @export var building_base_scores: Array[int] = [10, 25, 15]
 @export var adjacency_bonus_per_unique_type: int = 10
 
+@export_group("Building Costs")
+@export var building_wood_costs: Array[int] = [2, 3, 1]
+@export var building_stone_costs: Array[int] = [0, 2, 2]
+@export var building_metal_costs: Array[int] = [0, 2, 1]
+
+@export_group("Starting Resources")
+@export var min_start_wood: int = 26
+@export var max_start_wood: int = 32
+@export var min_start_stone: int = 14
+@export var max_start_stone: int = 18
+@export var min_start_metal: int = 10
+@export var max_start_metal: int = 14
+
+@export_group("Obstacles")
+@export var obstacle_scenes: Array[PackedScene] = []
+@export var obstacle_count: int = 8
+
+@export_group("Grid")
 @export var grid_size: int = 8
 @export var tile_size: float = 2.0
 
 @onready var placed_buildings: Node3D = $"../PlacedBuildings"
 
-# dictionary keyed by Vector2i(x, z) -> stores building type index (0, 1, or 2)
+# dictionary keyed by Vector2i(x, z)
+#   -1        = obstacle (cactus)
+#   0, 1, 2   = building type index
 var grid: Dictionary = {}
+
+var wood: int = 0
+var stone: int = 0
+var metal: int = 0
 
 var total_score: int = 0
 var selected_building_index: int = 0
@@ -38,7 +67,9 @@ var is_valid_cell: bool = false
 
 ### initialization
 func _ready() -> void:
+	_roll_starting_resources()
 	_create_grid_lines()
+	_spawn_random_obstacles()
 	_setup_ghost_material()
 	_spawn_ghost_preview()
 
@@ -87,6 +118,72 @@ func select_building(index: int) -> void:
 	_spawn_ghost_preview()
 	building_selected.emit(index)
 
+### resource management functions
+# gets building costs
+func get_building_cost(index: int) -> Dictionary:
+	return {
+		"wood": building_wood_costs[index] if index < building_wood_costs.size() else 0,
+		"stone": building_stone_costs[index] if index < building_stone_costs.size() else 0,
+		"metal": building_metal_costs[index] if index < building_metal_costs.size() else 0,
+	}
+
+# checks if player can afford a building type
+func can_afford(index: int) -> bool:
+	var cost := get_building_cost(index)
+	return wood >= cost.wood and stone >= cost.stone and metal >= cost.metal
+
+# checks if player can afford any building type
+func can_afford_any_building() -> bool:
+	for i in range(building_scenes.size()):
+		if can_afford(i):
+			return true
+	return false
+
+# helper function to roll random starting resources within the specified min/max ranges
+func _roll_starting_resources() -> void:
+	wood = randi_range(min_start_wood, max_start_wood)
+	stone = randi_range(min_start_stone, max_start_stone)
+	metal = randi_range(min_start_metal, max_start_metal)
+
+# helper function to spend resources when placing a building
+func _spend_resources(index: int) -> void:
+	var cost := get_building_cost(index)
+	wood -= cost.wood
+	stone -= cost.stone
+	metal -= cost.metal
+	resources_changed.emit(wood, stone, metal)
+
+### spawns random obstacle cells around grid
+func _spawn_random_obstacles() -> void:
+	if obstacle_scenes.is_empty() or obstacle_count <= 0:
+		return
+
+	var obstacles_container := Node3D.new()
+	obstacles_container.name = "Obstacles"
+	add_child(obstacles_container)
+
+	# Build and shuffle all grid coordinates so every obstacle gets a unique tile
+	var all_cells: Array[Vector2i] = []
+	for x in range(grid_size):
+		for z in range(grid_size):
+			all_cells.append(Vector2i(x, z))
+	all_cells.shuffle()
+
+	var count := mini(obstacle_count, all_cells.size())
+	for i in range(count):
+		var cell := all_cells[i]
+		var chosen_scene: PackedScene = obstacle_scenes.pick_random()
+		if chosen_scene == null:
+			continue
+
+		var obstacle := chosen_scene.instantiate() as Node3D
+		obstacles_container.add_child(obstacle)
+		obstacle.global_position = _grid_to_world(cell)
+		obstacle.rotation_degrees.y = randf_range(0.0, 360.0)
+		obstacle.scale = Vector3.ONE * randf_range(0.85, 1.15)
+
+		grid[cell] = OBSTACLE_CELL
+
 ### updates the hovered cell and ghost preview based on mouse position
 func _update_hover_and_ghost() -> void:
 	var hit := _raycast_from_mouse()
@@ -111,10 +208,14 @@ func _update_hover_and_ghost() -> void:
 		ghost_preview.global_position = _grid_to_world(cell)
 		ghost_preview.rotation_degrees.y = rotation_steps * 90.0
 
-		# tint green if empty, red if occupied
 		if grid.has(cell):
+			# red = occupied by building or obstacle
 			ghost_material.albedo_color = Color(0.95, 0.2, 0.2, 0.5)
+		elif not can_afford(selected_building_index):
+			# orange = not enough resources
+			ghost_material.albedo_color = Color(1.0, 0.55, 0.1, 0.5)
 		else:
+			# green = valid placement
 			ghost_material.albedo_color = Color(0.2, 0.9, 0.3, 0.5)
 
 ### attempts to place the selected building at the hovered cell if valid
@@ -123,19 +224,27 @@ func _try_place_building() -> void:
 		return
 	if selected_building_index >= building_scenes.size():
 		return
+	if not can_afford(selected_building_index):
+		placement_blocked.emit("Not enough resources!")
+		return
 
 	var building := building_scenes[selected_building_index].instantiate() as Node3D
 	placed_buildings.add_child(building)
 	building.global_position = _grid_to_world(hovered_cell)
 	building.rotation_degrees.y = rotation_steps * 90.0
 
-	# record tile as occupied with the building type index
+	# record tile as occupied with the building type index + spend resources
 	grid[hovered_cell] = selected_building_index
+	_spend_resources(selected_building_index)
 
 	# calculate instant score + orthogonal adjacency bonus
 	var score_result := _calculate_placement_score(hovered_cell, selected_building_index)
 	total_score += score_result.total_gain
 	score_changed.emit(total_score, score_result.total_gain, score_result.bonus)
+
+	# Only trigger out-of-resources loss if that placement didn't already win the game
+	if is_placement_enabled and not can_afford_any_building():
+		out_of_resources.emit()
 
 	var b_name := building_names[selected_building_index] if selected_building_index < building_names.size() else "Building"
 	print("Placed %s at %s | Base: +%d | Adjacency Bonus: +%d | Total Score: %d" % [
@@ -158,6 +267,8 @@ func _calculate_placement_score(cell: Vector2i, building_type: int) -> Dictionar
 		var neighbor_cell := cell + offset
 		if grid.has(neighbor_cell):
 			var neighbor_type: int = grid[neighbor_cell]
+			if neighbor_type == OBSTACLE_CELL:
+				continue
 			if neighbor_type != building_type and not unique_different_neighbors.has(neighbor_type):
 				unique_different_neighbors.append(neighbor_type)
 

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://crbaoyd5ag8bw" path="res://scenes/buildings/cabin.tscn" id="2_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://fxnsclwft1p4" path="res://scenes/buildings/saloon.tscn" id="3_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://b0au1fy2x60cr" path="res://scenes/buildings/watchtower.tscn" id="4_tefeu"]
+[ext_resource type="PackedScene" uid="uid://b6r2g6x8cgafx" path="res://scenes/props/cactus.tscn" id="6_tefeu"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sgp6g"]
 
@@ -51,6 +52,8 @@ shape = SubResource("BoxShape3D_tbgi4")
 [node name="GridManager" type="Node3D" parent="." unique_id=657130439]
 script = ExtResource("1_o5qli")
 building_scenes = Array[PackedScene]([ExtResource("2_jyhfs"), ExtResource("3_tbgi4"), ExtResource("4_tefeu")])
+obstacle_scenes = Array[PackedScene]([ExtResource("6_tefeu")])
+obstacle_count = 12
 
 [node name="PlacedBuildings" type="Node3D" parent="." unique_id=1778823112]
 
@@ -99,7 +102,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -8.0
+offset_top = -31.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -117,6 +120,17 @@ text = "[2] Saloon (+25)"
 layout_mode = 2
 focus_mode = 0
 text = "[3] Watchtower (+15)"
+
+[node name="ResourceLabel" type="Label" parent="UI/HUD" unique_id=1692127148]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 42.0
+offset_bottom = 65.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 20
+text = "Wood: 0  |  Stone: 0  |  Metal: 0"
+horizontal_alignment = 1
 
 [node name="EndScreen" type="Control" parent="UI" unique_id=1552617367]
 visible = false
