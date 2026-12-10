@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://blexu1avxlsmt"]
 
 [ext_resource type="Script" uid="uid://be6j2fs8h25hv" path="res://scripts/GridManager.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://c4g4bx57od3mw" path="res://scripts/main.gd" id="1_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://crbaoyd5ag8bw" path="res://scenes/buildings/cabin.tscn" id="2_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://fxnsclwft1p4" path="res://scenes/buildings/saloon.tscn" id="3_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://b0au1fy2x60cr" path="res://scenes/buildings/watchtower.tscn" id="4_tefeu"]
@@ -25,6 +26,7 @@ size = Vector2(16, 16)
 size = Vector3(16, 0.2, 16)
 
 [node name="Main" type="Node3D" unique_id=677679206]
+script = ExtResource("1_tbgi4")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1614080772]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 14, 14)
