@@ -13,7 +13,7 @@ config_version=5
 config/name="Sunset Settlement"
 run/main_scene="uid://blexu1avxlsmt"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="uid://cyfc2570p7f6x"
 
 [dotnet]
 
